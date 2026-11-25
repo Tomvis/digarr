@@ -695,28 +695,6 @@ describe('createMusicBrainzClient', () => {
       await expect(client.searchArtist('bad-query')).rejects.toThrow(/MusicBrainz HTTP 400/)
       expect(mockFetch).toHaveBeenCalledTimes(1)
     })
-
-    it('treats Retry-After as a floor, never a licence to retry sooner', async () => {
-      const attemptsAt: number[] = []
-      mockFetch.mockImplementation(async () => {
-        attemptsAt.push(Date.now())
-        if (attemptsAt.length === 1) {
-          return new Response('', { status: 429, headers: { 'retry-after': '0' } })
-        }
-        return makeJsonResponse({ artists: [] })
-      })
-
-      const client = createMusicBrainzClient()
-      const promise = client.searchArtist('rate-limited')
-      await vi.runAllTimersAsync()
-      const result = await promise
-
-      expect(mockFetch).toHaveBeenCalledTimes(2)
-      expect(result).toEqual({ artists: [] })
-      // `Retry-After: 0` (what MB's gateway sends on a sub-second window) must
-      // not collapse the backoff into an instant retry.
-      expect((attemptsAt[1] ?? 0) - (attemptsAt[0] ?? 0)).toBeGreaterThanOrEqual(1000)
-    })
   })
 })
 

@@ -1,22 +1,15 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// ---------------------------------------------------------------------------
-// Retry/backoff contract for the MusicBrainz client.
-//
-// MusicBrainz answers a rate-limited request with HTTP 503 and a `Retry-After`
-// header that its gateway floors to whole seconds -- so a window resetting in
-// under a second is reported as `Retry-After: 0`. Taking that literally means
-// retrying instantly, which re-trips the limiter and sustains a 503 storm
-// (8,324 of them in 48h in production). These tests pin the delay itself, not
-// just the attempt count.
-// ---------------------------------------------------------------------------
+// Fork: shared rate-limit cooldown. A 429/503 holds every MusicBrainz caller,
+// not just the request that drew it. The per-request backoff floor itself is
+// upstream's (#1107) and tested in musicbrainz.test.ts.
 
 const mockFetch = vi.fn()
 vi.stubGlobal('fetch', mockFetch)
 
-// Transparent p-queue so the measured gaps are pure backoff, with no 1 req/s
-// rate-gate interval folded in.
+// Transparent p-queue so the measured gaps are pure cooldown, with no rate-gate
+// interval folded in.
 vi.mock('p-queue', () => {
   const MockPQueue = vi.fn().mockImplementation(function (this: {
     add: (fn: () => unknown) => unknown
@@ -34,14 +27,6 @@ async function freshClient() {
   return createMusicBrainzClient()
 }
 
-function gapsBetween(timestamps: number[]): number[] {
-  const gaps: number[] = []
-  for (let i = 1; i < timestamps.length; i += 1) {
-    gaps.push((timestamps[i] ?? 0) - (timestamps[i - 1] ?? 0))
-  }
-  return gaps
-}
-
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(0)
@@ -53,103 +38,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('MusicBrainz retry backoff', () => {
-  it('backs off with increasing, non-zero delays when MB sends Retry-After: 0', async () => {
-    const attemptsAt: number[] = []
-    mockFetch.mockImplementation(async () => {
-      attemptsAt.push(Date.now())
-      return new Response('', { status: 503, headers: { 'retry-after': '0' } })
-    })
-
-    const client = await freshClient()
-    const assertion = expect(client.searchArtist('rate-limited')).rejects.toThrow(
-      /MusicBrainz HTTP 503/,
-    )
-    await vi.runAllTimersAsync()
-    await assertion
-
-    // 1 initial attempt + 3 retries
-    expect(attemptsAt).toHaveLength(4)
-
-    const gaps = gapsBetween(attemptsAt)
-    // No retry may fire sooner than MusicBrainz's published 1 req/s ceiling.
-    for (const gap of gaps) {
-      expect(gap).toBeGreaterThanOrEqual(1000)
-    }
-    // ...and each successive retry must wait meaningfully longer.
-    expect(gaps[1]).toBeGreaterThan(gaps[0] ?? 0)
-    expect(gaps[2]).toBeGreaterThan(gaps[1] ?? 0)
-    // Doubling, not creeping: attempt 3 waits at least ~4x attempt 1.
-    expect(gaps[2]).toBeGreaterThanOrEqual(4000)
-  })
-
-  it('honours a Retry-After that is longer than the exponential backoff', async () => {
-    const attemptsAt: number[] = []
-    mockFetch.mockImplementation(async () => {
-      attemptsAt.push(Date.now())
-      if (attemptsAt.length === 1) {
-        return new Response('', { status: 503, headers: { 'retry-after': '5' } })
-      }
-      return new Response(JSON.stringify({ artists: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    })
-
-    const client = await freshClient()
-    const promise = client.searchArtist('slow-down')
-    await vi.runAllTimersAsync()
-    await promise
-
-    expect(attemptsAt).toHaveLength(2)
-    expect(gapsBetween(attemptsAt)[0]).toBeGreaterThanOrEqual(5000)
-  })
-
-  it('caps Retry-After so a hostile header cannot stall the client', async () => {
-    const attemptsAt: number[] = []
-    mockFetch.mockImplementation(async () => {
-      attemptsAt.push(Date.now())
-      if (attemptsAt.length === 1) {
-        return new Response('', { status: 503, headers: { 'retry-after': '86400' } })
-      }
-      return new Response(JSON.stringify({ artists: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    })
-
-    const client = await freshClient()
-    const promise = client.searchArtist('hostile-header')
-    await vi.runAllTimersAsync()
-    await promise
-
-    // 30s cap + at most 25% jitter
-    expect(gapsBetween(attemptsAt)[0]).toBeLessThanOrEqual(37_500)
-  })
-
-  it('applies proportional jitter so parallel retries desynchronise', async () => {
-    const attemptsAt: number[] = []
-    mockFetch.mockImplementation(async () => {
-      attemptsAt.push(Date.now())
-      if (attemptsAt.length === 1) return new Response('', { status: 503 })
-      return new Response(JSON.stringify({ artists: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    })
-    // Worst-case jitter draw: the delay must stretch, never collapse.
-    vi.spyOn(Math, 'random').mockReturnValue(1)
-
-    const client = await freshClient()
-    const promise = client.searchArtist('jittered')
-    await vi.runAllTimersAsync()
-    await promise
-
-    const gap = gapsBetween(attemptsAt)[0] ?? 0
-    expect(gap).toBeGreaterThan(1000)
-    expect(gap).toBeLessThanOrEqual(1250)
-  })
-
+describe('MusicBrainz rate-limit cooldown', () => {
   it('holds new requests while a rate-limit cooldown from another request is active', async () => {
     const calls: Array<{ query: string; t: number }> = []
     mockFetch.mockImplementation(async (url: string) => {

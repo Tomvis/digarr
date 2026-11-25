@@ -143,57 +143,20 @@ const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504])
 const RATE_LIMIT_STATUSES = new Set([429, 503])
 const MAX_RETRIES = 3
 const BASE_BACKOFF_MS = 1000
-// MusicBrainz publishes a ceiling of 1 request/second. Nothing may retry
-// sooner than that, whatever Retry-After claims.
-const MIN_RETRY_DELAY_MS = 1000
-const MAX_BACKOFF_MS = 30_000
 const MAX_RETRY_AFTER_MS = 30_000
-// Jitter as a fraction of the delay, so parallel retries desynchronise at every
-// backoff step rather than only at the first (a flat ±250ms is noise next to a
-// 4s wait).
-const JITTER_RATIO = 0.25
 
-/**
- * Parse a Retry-After header into milliseconds, or null when it is absent or
- * unusable.
- *
- * The value is deliberately NOT trusted as the delay: MusicBrainz's gateway
- * floors its rate-limit window to whole seconds, so a window resetting in under
- * a second is reported as `Retry-After: 0`. Callers must treat the result as a
- * lower bound combined with their own backoff (see backoffDelayMs).
- */
-export function parseRetryAfterMs(header: string | null): number | null {
+function parseRetryAfterMs(header: string | null): number | null {
   if (!header) return null
-  const trimmed = header.trim()
-  if (trimmed === '') return null
-  const seconds = Number(trimmed)
+  const seconds = Number(header)
   if (Number.isFinite(seconds) && seconds >= 0) {
     return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS)
   }
   // HTTP-date form
-  const when = Date.parse(trimmed)
+  const when = Date.parse(header)
   if (Number.isFinite(when)) {
     return Math.min(Math.max(when - Date.now(), 0), MAX_RETRY_AFTER_MS)
   }
   return null
-}
-
-/**
- * Delay before retry `attempt` (0-based): exponential from BASE_BACKOFF_MS,
- * capped, never below MusicBrainz's 1 req/s floor, with proportional jitter.
- *
- * `retryAfterMs` raises the floor but can never lower it. Using it directly
- * (`retryAfter ?? backoff`) is what produced "retrying in 0ms" in production:
- * `??` only falls through on null/undefined, so a `Retry-After: 0` became a
- * zero-delay retry that re-tripped the limiter immediately.
- */
-export function backoffDelayMs(attempt: number, retryAfterMs: number | null = null): number {
-  const exponential = BASE_BACKOFF_MS * 2 ** attempt
-  const floor = Math.max(exponential, retryAfterMs ?? 0, MIN_RETRY_DELAY_MS)
-  const capped = Math.min(floor, MAX_BACKOFF_MS)
-  // Whole milliseconds only: setTimeout truncates fractional delays, so a
-  // fractional deadline can never be reached and a wait loop would spin.
-  return Math.round(capped + capped * JITTER_RATIO * Math.random())
 }
 
 // ---------------------------------------------------------------------------
@@ -518,7 +481,7 @@ function noteRequestSucceeded(): void {
 async function waitOutCooldown(): Promise<void> {
   let remaining = cooldownUntil - Date.now()
   while (remaining > 0) {
-    await sleep(Math.ceil(Math.min(remaining, MAX_BACKOFF_MS)))
+    await sleep(Math.ceil(Math.min(remaining, MAX_RETRY_AFTER_MS)))
     remaining = cooldownUntil - Date.now()
   }
 }
@@ -733,8 +696,12 @@ export function createMusicBrainzClient(
           throw new MusicBrainzHttpError(res.status, path)
         }
 
+        // Honor Retry-After without shortening exponential backoff.
         const retryAfter = parseRetryAfterMs(res.headers.get('retry-after'))
-        const backoff = backoffDelayMs(attempt, retryAfter)
+        const backoff = Math.max(
+          retryAfter ?? 0,
+          BASE_BACKOFF_MS * 2 ** attempt + Math.random() * 250,
+        )
 
         // Throttled: hold every other MB caller back too, even on the final
         // attempt -- the limiter does not care that we have given up on this
@@ -770,7 +737,7 @@ export function createMusicBrainzClient(
         if (!retryable || attempt === MAX_RETRIES) {
           throw err
         }
-        const backoff = backoffDelayMs(attempt)
+        const backoff = BASE_BACKOFF_MS * 2 ** attempt + Math.random() * 250
         console.warn(
           `[musicbrainz] ${errMsg(err)} for ${path} (attempt ${attempt + 1}/${MAX_RETRIES + 1}); retrying in ${Math.round(backoff)}ms`,
         )
