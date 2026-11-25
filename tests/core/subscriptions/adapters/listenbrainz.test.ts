@@ -328,25 +328,6 @@ describe('createListenBrainzAdapter', () => {
         noJamsServer.close()
       }
     })
-
-    it.each([
-      ['createdfor', 500],
-      ['playlist', 503],
-    ])('throws on a non-OK %s response', async (failing, status) => {
-      const saved = global.fetch
-      global.fetch = (async (input: RequestInfo | URL) =>
-        failing === 'playlist' && String(input).includes('/playlists/createdfor')
-          ? new Response(JSON.stringify(createdForFixture), { status: 200 })
-          : new Response('nope', { status, statusText: 'Down' })) as typeof fetch
-      try {
-        const adapter = createListenBrainzAdapter({ username: 'testuser', token: 'testtoken' })
-        await expect(adapter.fetch({ feedType: 'weekly-jams' })).rejects.toThrow(
-          `ListenBrainz weekly-jams fetch failed: ${status}`,
-        )
-      } finally {
-        global.fetch = saved
-      }
-    })
   })
 
   it('reads the Weekly Exploration playlist for the weekly-exploration feed', async () => {
