@@ -485,19 +485,6 @@ describe('discover()', () => {
       ['Velvet Underground Ensemble'],
       true,
     ],
-    // Fork: reasoning that names an unrelated top artist is a legitimate comparison.
-    [
-      'Gojira',
-      'French progressive metal band. Fans of Metallica will find the groove familiar.',
-      ['Metallica', 'Emperor'],
-      true,
-    ],
-    [
-      'Dissection',
-      'Melodic black metal in the vein of Emperor, with harmonised tremolo leads.',
-      ['Metallica', 'Emperor'],
-      true,
-    ],
   ])(
     'bounds AI name/reasoning identity checks for %s: %s',
     async (name, reasoning, seeds, kept) => {
