@@ -1,6 +1,7 @@
 import { Cron } from 'croner'
 import { musicBrainzDeferralReason } from '@/core/clients/musicbrainz'
 import { isMaintenance } from '@/core/ops/maintenance'
+import type { LibraryHealthService } from './health'
 import type { SyncOrchestrator } from './sync'
 
 export type LibrarySchedulerDeps = {
@@ -9,6 +10,43 @@ export type LibrarySchedulerDeps = {
   listUserIds: () => Promise<number[]>
   /** Runs after every successful tick, e.g. to retire recs the library now covers. */
   afterSync?: () => Promise<void>
+}
+
+export function scheduleBootLibraryMaintenance(deps: {
+  intervalHours: number
+  orchestrator: Pick<SyncOrchestrator, 'hasDueGlobalSync' | 'syncGlobal'>
+  libraryHealth: Pick<LibraryHealthService, 'getState' | 'startScan'>
+  isHealthConfigured: () => Promise<boolean>
+}): void {
+  async function syncIfDue() {
+    if (await deps.orchestrator.hasDueGlobalSync(deps.intervalHours)) {
+      await deps.orchestrator.syncGlobal()
+    }
+  }
+
+  async function scanIfDue() {
+    if (!(await deps.isHealthConfigured())) return
+    const state = await deps.libraryHealth.getState()
+    const lastCompletedAt = state?.lastCompletedAt
+    if (
+      !lastCompletedAt ||
+      (state.lastStartedAt && state.lastStartedAt > lastCompletedAt) ||
+      Date.now() - lastCompletedAt.getTime() >= deps.intervalHours * 60 * 60 * 1000
+    ) {
+      deps.libraryHealth.startScan()
+    }
+  }
+
+  setTimeout(
+    () => {
+      if (isMaintenance()) return
+      void syncIfDue().catch((err) => console.error('[boot] initial library sync failed:', err))
+      void scanIfDue().catch((err) =>
+        console.error('[boot] initial library health scan failed:', err),
+      )
+    },
+    60_000 + Math.floor(Math.random() * 300_000),
+  ).unref()
 }
 
 /**

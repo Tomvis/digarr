@@ -20,6 +20,7 @@ const { startLibrarySyncScheduler } = await import('@/core/library/scheduler')
 
 function makeMockOrchestrator(): SyncOrchestrator {
   return {
+    hasDueGlobalSync: vi.fn(async () => false),
     syncGlobal: vi.fn(async () => ({ userId: null, results: [] })),
     syncForUser: vi.fn(async () => ({ userId: 1, results: [] })),
     isRunning: vi.fn(() => false),

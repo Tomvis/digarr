@@ -47,7 +47,10 @@ describe('OidcService home_theme claim', () => {
   })
 
   it('falls back to userinfo, and a userinfo failure is not a login failure', async () => {
-    vi.mocked(oidcClient.fetchUserInfo).mockResolvedValueOnce({ sub: 'sub-1', home_theme: claim })
+    vi.mocked(oidcClient.fetchUserInfo).mockResolvedValueOnce({
+      sub: 'sub-1',
+      home_theme: claim,
+    } as unknown as Awaited<ReturnType<typeof oidcClient.fetchUserInfo>>)
     expect(await login('openid home_theme', {})).toEqual(claim)
     vi.mocked(oidcClient.fetchUserInfo).mockRejectedValueOnce(new Error('boom'))
     expect(await login('openid home_theme', {})).toBeUndefined()

@@ -24,6 +24,7 @@ import { ErrorBoundary } from './components/error-boundary'
 import { KeyboardShortcuts } from './components/keyboard-shortcuts'
 import { LanguageSwitcher } from './components/language-switcher'
 import { PreviewPlayer } from './components/preview-player'
+import { useApplePreviews } from './hooks/use-apple-previews'
 import { useAuditionQueue } from './hooks/use-audition-queue'
 import { useKeyboardShortcuts } from './hooks/use-keyboard-shortcuts'
 import { useMenu } from './hooks/use-menu'
@@ -449,7 +450,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const homeTheme = useHomeTheme() // HW-64 (fork): per-user theme, server-side
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
-  const preview = usePreview()
+  const applePreviews = useApplePreviews()
+  const preview = usePreview({
+    applePreviews: applePreviews.preference,
+    applePreviewsPending: applePreviews.pending,
+  })
   const audition = useAuditionQueue(preview)
   const latestRequestedLocaleRef = useRef<SupportedLocale | null>(null)
   const submittedPendingLocaleRef = useRef<SupportedLocale | null>(null)
@@ -531,6 +536,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
     () => ({
       play: preview.play,
       stop: preview.stop,
+      startLocalPlayback: preview.startLocalPlayback,
+      isCurrentPlayback: preview.isCurrentPlayback,
       hasPreview: preview.hasPreview,
       currentMbid: preview.state.artistMbid,
       currentTrack: preview.state.source?.track,
@@ -539,10 +546,13 @@ function AppShell({ children }: { children: React.ReactNode }) {
       volume: preview.volume,
       setVolume: preview.setVolume,
       audition,
+      applePreviews: applePreviews.preference,
     }),
     [
       preview.play,
       preview.stop,
+      preview.startLocalPlayback,
+      preview.isCurrentPlayback,
       preview.hasPreview,
       preview.state.artistMbid,
       preview.state.source?.track,
@@ -551,6 +561,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
       preview.volume,
       preview.setVolume,
       audition,
+      applePreviews.preference,
     ],
   )
 
@@ -702,6 +713,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
           source={preview.state.source}
           loading={preview.state.loading}
           onStop={audition.active ? audition.stop : preview.stop}
+          spotifyAllowed={applePreviews.preference === 'off'}
           spotify={{
             command: preview.spotifyCommand,
             onPlaybackStarted: preview.onSpotifyPlaybackStarted,

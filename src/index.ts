@@ -28,7 +28,7 @@ import { startStuckDetector } from './core/jobs/stuck-detector'
 import { createAlbumCoverageService } from './core/library/album-coverage'
 import { LibraryHealthService } from './core/library/health'
 import { startLibraryHealthScheduler } from './core/library/health-scheduler'
-import { startLibrarySyncScheduler } from './core/library/scheduler'
+import { scheduleBootLibraryMaintenance, startLibrarySyncScheduler } from './core/library/scheduler'
 import { SkyHookWarmer } from './core/library/skyhook-warmer'
 import { createEmbyLibrarySource } from './core/library/sources/emby'
 import { createJellyfinLibrarySource } from './core/library/sources/jellyfin'
@@ -820,6 +820,8 @@ async function getEnabledTargetsForResolvedUser(
           return releaseGroups.map((releaseGroup) => ({
             releaseGroupMbid: releaseGroup.id,
             releaseTitle: releaseGroup.title,
+            type: releaseGroup.type,
+            secondaryTypes: releaseGroup.secondaryTypes,
           }))
         },
         findActiveJob: (workKey) => findActiveSlskdJobByWorkKey(db, workKey),
@@ -1338,6 +1340,11 @@ let stuckDetectorCron: Cron | null = null
 let digestNotifierCron: Cron | null = null
 let musicRaterSyncCron: Cron | null = null
 
+async function isLidarrLibraryConfigured(): Promise<boolean> {
+  const settings = await getSettings(db)
+  return Boolean(settings?.lidarrUrl && settings?.lidarrApiKey)
+}
+
 function restartLibraryMaintenanceScheduler(intervalHours: number): void {
   librarySyncCron?.stop()
   libraryHealthCron?.stop()
@@ -1358,10 +1365,7 @@ function restartLibraryMaintenanceScheduler(intervalHours: number): void {
   libraryHealthCron = startLibraryHealthScheduler({
     intervalHours,
     libraryHealth,
-    isConfigured: async () => {
-      const s = await getSettings(db)
-      return Boolean(s?.lidarrUrl && s?.lidarrApiKey)
-    },
+    isConfigured: isLidarrLibraryConfigured,
   })
 }
 
@@ -1755,13 +1759,13 @@ const server = serve({ fetch: app.fetch, port })
 
     // Library maintenance schedulers - background, idempotent. Boot fire is non-blocking.
     restartLibraryMaintenanceScheduler(librarySyncIntervalHours)
-    // Fire one sync + health scan at boot so fresh installs don't wait for the first cron tick.
-    // Delayed so the first page loads after a restart do not compete with these.
+    scheduleBootLibraryMaintenance({
+      intervalHours: librarySyncIntervalHours,
+      orchestrator: librarySyncOrchestrator,
+      libraryHealth,
+      isHealthConfigured: isLidarrLibraryConfigured,
+    })
     setTimeout(() => {
-      void librarySyncOrchestrator
-        .syncGlobal()
-        .catch((err) => console.error('[boot] initial library syncGlobal failed:', err))
-      libraryHealth.startScan()
       void slskdOrchestrator.warmup()
     }, 60_000).unref()
     slskdCron = new Cron('*/10 * * * *', async () => {
