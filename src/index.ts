@@ -75,6 +75,7 @@ import { buildSearchSourceCatalog } from './core/search/catalog'
 import { enrichSearchResultsWithImages } from './core/search/enrich'
 import type { SearchSource } from './core/search/multi-source'
 import { multiSourceSearch } from './core/search/multi-source'
+import { loadSearchPresence } from './core/search/presence'
 import { createBandcampSearchSource } from './core/search/sources/bandcamp'
 import { createDeezerSearchSource } from './core/search/sources/deezer'
 import { createMusicBrainzSearchSource } from './core/search/sources/musicbrainz'
@@ -1637,7 +1638,16 @@ const app = createApp({
       }
 
       const filtered = opts?.sources ? sources.filter((s) => opts.sources?.includes(s.id)) : sources
-      const merged = await multiSourceSearch(query, filtered, { limit: opts?.limit })
+      const presence = await loadSearchPresence(
+        {
+          getLibraryArtistsForUser: async (userId) =>
+            (await storeDb.getLibraryArtistsForUser?.(userId)) ?? [],
+          getLidarrArtists: () => lazyLidarrClient.getArtists(),
+          getRecommendationMbids: (userId) => getExistingRecommendationMbids(db, userId),
+        },
+        searchUserId,
+      )
+      const merged = await multiSourceSearch(query, filtered, { limit: opts?.limit, ...presence })
 
       return enrichSearchResultsWithImages(merged, {
         getCachedImages: async (mbids) => {

@@ -254,6 +254,34 @@ describe('multiSourceSearch', () => {
     expect(results[0]?.sources.map((s) => s.id).sort()).toEqual(['a', 'b'])
   })
 
+  it('marks a name-only row inLibrary when its name is in libraryNames', async () => {
+    const src = makeSource('deezer', [
+      { name: ' REVOCATION ', images: [], genres: [], sourceId: 'deezer' },
+      { name: 'Revocation Tribute', images: [], genres: [], sourceId: 'deezer' },
+    ])
+    const results = await multiSourceSearch('revocation', [src], {
+      libraryNames: new Set(['Revocation']),
+    })
+    expect(results.find((r) => r.name === ' REVOCATION ')?.inLibrary).toBe(true)
+    expect(results.find((r) => r.name === 'Revocation Tribute')?.inLibrary).toBe(false)
+  })
+
+  it('never name-matches an MBID row, even after folding a name-only twin into it', async () => {
+    // Library holds a different "Revocation" (mbid1); the search finds mbid2 plus a name-only twin.
+    const withMbid = makeSource('a', [
+      { name: 'Revocation', mbid: mbid2, images: [], genres: [], sourceId: 'a' },
+    ])
+    const nameOnly = makeSource('b', [
+      { name: 'Revocation', images: [], genres: [], sourceId: 'b' },
+    ])
+    const results = await multiSourceSearch('revocation', [withMbid, nameOnly], {
+      libraryMbids: new Set([mbid1]),
+      libraryNames: new Set(['Revocation']),
+    })
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({ mbid: mbid2, inLibrary: false })
+  })
+
   it('keeps a name-only row separate when two MBID rows share the name', async () => {
     const withMbids = makeSource('a', [
       { name: 'Nirvana', mbid: mbid1, images: [], genres: [], sourceId: 'a' },

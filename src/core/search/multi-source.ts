@@ -37,6 +37,8 @@ export type MergedSearchResult = {
 type SearchOptions = {
   limit?: number
   libraryMbids?: Set<string>
+  /** Library artist names; matched only against rows that still lack an MBID after merging. */
+  libraryNames?: Set<string>
   recMbids?: Set<string>
 }
 
@@ -191,6 +193,14 @@ export async function multiSourceSearch(
   }
 
   const merged = Array.from(byKey.values())
+
+  // An MBID row is judged by its MBID alone: a name hit there could be a namesake.
+  if (opts?.libraryNames?.size) {
+    const libraryNames = new Set([...opts.libraryNames].map(normalizeKey))
+    for (const row of merged) {
+      if (!row.mbid && libraryNames.has(normalizeKey(row.name))) row.inLibrary = true
+    }
+  }
 
   merged.sort((a, b) => {
     const relevanceDiff = computeNameRelevance(query, b.name) - computeNameRelevance(query, a.name)
