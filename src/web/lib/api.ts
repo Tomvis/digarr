@@ -518,10 +518,10 @@ export const getRecentTracks = (limit = 5) => {
 }
 
 // Quick discover
-export const quickDiscover = (artistName: string) =>
+export const quickDiscover = (artistName: string, mbid?: string) =>
   fetchApi<{ message: string }>('/pipeline/quick-discover', {
     method: 'POST',
-    body: JSON.stringify({ artistName }),
+    body: JSON.stringify({ artistName, ...(mbid ? { mbid } : {}) }),
   })
 
 export const getDiscoveryModes = () =>
@@ -955,6 +955,7 @@ function getDownloadFilename(contentDisposition: string | null, fallbackFilename
 export type SearchResult = {
   name: string
   mbid?: string
+  disambiguation?: string
   images: { url: string; source: string }[]
   genres: string[]
   popularity?: number

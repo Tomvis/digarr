@@ -21,6 +21,7 @@ import {
 } from '@/core/targets/lidarr-retry'
 import { withApprovalLock, withApprovalLocks } from '@/core/targets/lidarr-retry-worker'
 import { targetDbId } from '@/core/targets/types'
+import { normalizeExactName } from '@/core/text/exact-name'
 import type { RecommendationKind } from '@/core/types'
 import { conciseErrMsg, errMsg } from '@/core/validation'
 import {
@@ -94,15 +95,7 @@ function summarizeTargetActions(
 
 type ApprovalMode = 'single_target' | 'combined_lidarr_slskd'
 type MonitorOption =
-  | 'all'
-  | 'new'
-  | 'missing'
-  | 'existing'
-  | 'latest'
-  | 'first'
-  | 'none'
-  | 'selected'
-  | 'popular'
+  'all' | 'new' | 'missing' | 'existing' | 'latest' | 'first' | 'none' | 'selected' | 'popular'
 type TargetActionStatus = 'added' | 'queued' | 'failed' | 'waiting'
 
 type ApprovalArtist = {
@@ -1111,8 +1104,7 @@ function createRecommendationRoutes(
         }
 
         const sameArtist = (name: string) =>
-          name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase() ===
-          rec.artist.name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+          normalizeExactName(name) === normalizeExactName(rec.artist.name)
         let feedbackTrack: FeedbackTrack | undefined
         if (body.auditionTrackId !== undefined) {
           try {
