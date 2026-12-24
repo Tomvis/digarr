@@ -32,7 +32,9 @@ const notificationEvent = z.enum([
   'batch_complete',
   'digest',
   'approval_failed',
+  'request_created',
   'request_resolved',
+  'album_ready',
 ])
 const channelBase = {
   id: z.string().min(1),
@@ -96,6 +98,10 @@ export const preferencesSchema = z
     listenbrainzLoveEnabled: z.boolean().optional(),
     spotifyAutoloadDashboard: z.boolean().optional(),
     applePreviews: z.boolean().optional(),
+    musicAssistantFavoriteSeeds: z.boolean().optional(),
+    musicAssistantSimilarArtists: z.boolean().optional(),
+    musicAssistantFavoriteApprove: z.boolean().optional(),
+    musicAssistantSkipLocalFiles: z.boolean().optional(),
     appleAutoloadDashboard: z.boolean().optional(),
     listenbrainzPlaylistEnabled: z.boolean().optional(),
     lastfmLoveEnabled: z.boolean().optional(),
@@ -192,4 +198,6 @@ export const updateSettingsSchema = z.object({
   subsonicMusicFolderId: z.string().nullable().optional(),
   musicRaterUrl: z.string().url().or(z.literal('')).nullable().optional(),
   musicRaterApiKey: z.string().nullable().optional(),
+  musicAssistantUrl: z.string().nullable().optional(),
+  musicAssistantToken: z.string().nullable().optional(),
 })

@@ -66,6 +66,8 @@ function makeUserConnections(overrides: Partial<UserConnections> = {}): UserConn
     subsonicMusicFolderId: null,
     musicRaterUrl: null,
     musicRaterApiKey: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
     ...overrides,
   }
 }

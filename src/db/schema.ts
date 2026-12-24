@@ -132,6 +132,8 @@ export const users = pgTable(
     subsonicPassword: text('subsonic_password'),
     musicRaterUrl: text('music_rater_url'),
     musicRaterApiKey: text('music_rater_api_key'),
+    musicAssistantUrl: text('music_assistant_url'),
+    musicAssistantToken: text('music_assistant_token'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => ({
@@ -319,6 +321,7 @@ export const recommendations = pgTable(
     recommendedCoverReleaseMbid: text('recommended_cover_release_mbid'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     actedOnAt: timestamp('acted_on_at', { withTimezone: true }),
+    importedAt: timestamp('imported_at', { withTimezone: true }),
   },
   (table) => ({
     batchIdx: index('recommendations_batch_idx').on(table.batchId),
@@ -725,6 +728,10 @@ export type Preferences = {
   lastfmLoveEnabled?: boolean
   spotifyAutoloadDashboard?: boolean
   applePreviews?: boolean
+  musicAssistantFavoriteSeeds?: boolean // unset means on
+  musicAssistantSimilarArtists?: boolean // unset means on
+  musicAssistantFavoriteApprove?: boolean
+  musicAssistantSkipLocalFiles?: boolean
   appleAutoloadDashboard?: boolean
   excludeRecentlyPlayed?: ExcludeRecentlyPlayed
 }

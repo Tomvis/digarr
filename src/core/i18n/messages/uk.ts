@@ -124,6 +124,7 @@ export const uk = {
   'app.runScan': 'Запустити сканування',
   'app.scan': 'Сканування',
   'app.scanning': 'Сканування...',
+  'app.snow': 'Сніг',
   'app.theme': 'Тема',
   'app.themeSettings': 'Налаштування теми',
   'app.mainNavigation': 'Головна навігація',
@@ -267,6 +268,7 @@ export const uk = {
   'recommendation.restore': 'Відновити',
   'recommendation.retry': 'Повтори спробу',
   'recommendation.retryFailed': 'Повторити невдалі',
+  'recommendation.imported': 'Імпортовано',
   'recommendation.addedToLidarr': 'Додано до Lidarr',
   'recommendation.addFailed': 'Не вдалося додати',
   'recommendation.rejected': 'Відхилено',
@@ -1258,6 +1260,7 @@ export const uk = {
   'settings.picker.tidal': 'Улюблені виконавці як основа твого смаку.',
   'settings.picker.jellyfin': 'Синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.media': 'Історія відтворення, синхронізація бібліотеки та експорт плейлистів.',
+  'settings.picker.musicAssistant': 'Вибране, синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.subsonic': 'Обране, синхронізація бібліотеки та експорт плейлистів.',
   'settings.picker.discogs': 'Твоя колекція та список бажань як основа смаку.',
   'settings.artistImagesPartiallySaved':
@@ -1311,6 +1314,15 @@ export const uk = {
   'settings.jellyfinUserIdHelp':
     "Твоє ім'я користувача Jellyfin (рекомендується) або UUID. Ім'я автоматично розпізнається через Jellyfin API.",
   'settings.embyDescription': 'Медіасервер з історією прослуховування та експортом плейлистів',
+  'settings.musicAssistantFavoriteSeeds': 'Використовувати вибране як основу смаку',
+  'settings.musicAssistantSimilarArtists': 'Пропонувати схожих виконавців',
+  'settings.musicAssistantFavoriteApprove':
+    'Схвалювати запропонованих виконавців, коли ти додаєш їх або їхню музику у вибране',
+  'settings.musicAssistantSkipLocal': 'Пропускати локальні файли',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ігнорує виконавців, альбоми та вибране, які є в Music Assistant лише як локальні файли.',
+  'settings.musicAssistantDescription':
+    'Синхронізуй бібліотеку Music Assistant, щоб рекомендації пропускали музику, яка в тебе вже є.',
   'settings.subsonicDescription':
     'Самостійно розміщений музичний сервер (Navidrome, Airsonic) для синхронізації бібліотеки та відкриття',
   'settings.musicRaterDescription':
@@ -1370,6 +1382,9 @@ export const uk = {
   'settings.targetTypeJellyfinPlaylist': 'Плейлист Jellyfin',
   'settings.targetTypePlexPlaylist': 'Плейлист Plex',
   'settings.targetTypeNavidromePlaylist': 'Плейлист Navidrome',
+  'settings.targetTypeMusicAssistantPlaylist': 'Плейлист Music Assistant',
+  'settings.fieldMusicAssistantToken': 'API-токен',
+  'settings.fieldMusicAssistantProvider': 'Екземпляр провайдера',
   'settings.targetTypeSpotifyPlaylist': 'Плейлист Spotify',
   'settings.slskdModeHelp':
     'slskd може ставити релізи в чергу, але для повної автоматизації потрібна пов’язана ціль Lidarr.',
@@ -2121,6 +2136,11 @@ export const uk = {
   'approvalRequests.unlimited': 'Без обмежень',
   'approvalRequests.threshold': 'Поріг довіри (%)',
   'approvalRequests.thresholdDefault': 'Типово: 80%',
+  'notifications.events.request_created': 'Запит створено',
+  'notifications.events.album_ready': 'Альбом імпортовано',
+  'notifications.requestCreated': 'Новий запит від {0}: {1}.',
+  'notifications.requestsCreated': 'Нові запити від {0}: {1}.',
+  'notifications.albumReady': '{0} - {1}: імпорт завершено.',
   'notifications.events.request_resolved': 'Запит опрацьовано',
   'notifications.requestApproved': 'Твій запит на {0} схвалено.',
   'notifications.requestDeclined': 'Твій запит на {0} відхилено.',

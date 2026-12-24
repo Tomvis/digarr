@@ -50,6 +50,7 @@ async function createDatabase(dataDir: string): Promise<void> {
             discogs_token text,
             subsonic_password text,
             music_rater_api_key text,
+            music_assistant_token text,
             preferences jsonb
           );
           CREATE TABLE oauth_tokens (

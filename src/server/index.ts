@@ -64,6 +64,7 @@ import { targetRoutes } from './routes/targets'
 import { testSeedRoutes } from './routes/test-seed'
 import { userNotificationRoutes } from './routes/user-notifications'
 import { userRoutes } from './routes/users'
+import { webhookRoutes } from './routes/webhooks'
 import { mountStatic } from './static'
 import type { HonoEnv } from './types'
 
@@ -386,6 +387,7 @@ export function createApp(deps: AppDependencies) {
   app.route('/', artistRoutes(deps))
   app.route('/', mediaRoutes(deps))
   app.route('/', lidarrRoutes(deps))
+  app.route('/', webhookRoutes(deps))
   app.route('/', listeningRoutes(deps))
   app.route('/', discoveryModeRoutes(deps))
   app.route('/', genreRoutes(deps))

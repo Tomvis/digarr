@@ -312,5 +312,6 @@ export const SENSITIVE_USER_CONNECTIONS = [
   'discogsToken',
   'subsonicPassword',
   'musicRaterApiKey',
+  'musicAssistantToken',
 ] as const
 export const SENSITIVE_TARGET_CONFIG = ['apiKey', 'password', 'token', 'secret'] as const

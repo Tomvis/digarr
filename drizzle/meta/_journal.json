@@ -512,6 +512,20 @@
       "when": 1792527522094,
       "tag": "0904_drop_api_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796668720265,
+      "tag": "0064_music_assistant_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798037475549,
+      "tag": "0065_recommendation_imported_at",
+      "breakpoints": true
     }
   ]
 }

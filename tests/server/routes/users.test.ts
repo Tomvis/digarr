@@ -43,6 +43,8 @@ const adminUser = {
   subsonicMusicFolderId: null,
   musicRaterUrl: null,
   musicRaterApiKey: null,
+  musicAssistantUrl: null,
+  musicAssistantToken: null,
   createdAt: new Date(),
 }
 
@@ -81,6 +83,8 @@ const regularUser = {
   subsonicMusicFolderId: null,
   musicRaterUrl: null,
   musicRaterApiKey: null,
+  musicAssistantUrl: null,
+  musicAssistantToken: null,
   createdAt: new Date(),
 }
 

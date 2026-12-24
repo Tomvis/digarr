@@ -123,6 +123,7 @@ export const en = {
   'app.runScan': 'Run Scan',
   'app.scan': 'Scan',
   'app.scanning': 'Scanning...',
+  'app.snow': 'Snow',
   'app.theme': 'Theme',
   'app.themeSettings': 'Theme settings',
   'app.mainNavigation': 'Main navigation',
@@ -265,6 +266,7 @@ export const en = {
   'recommendation.restore': 'Restore',
   'recommendation.retry': 'Retry',
   'recommendation.retryFailed': 'Retry failed',
+  'recommendation.imported': 'Imported',
   'recommendation.addedToLidarr': 'Added to Lidarr',
   'recommendation.addFailed': 'Add Failed',
   'recommendation.rejected': 'Rejected',
@@ -1249,6 +1251,7 @@ export const en = {
   'settings.picker.tidal': 'Favorite artists as taste seeds.',
   'settings.picker.jellyfin': 'Library sync and playlist export.',
   'settings.picker.media': 'Play history, library sync, playlist export.',
+  'settings.picker.musicAssistant': 'Favorites, library sync, playlist export.',
   'settings.picker.subsonic': 'Starred, library sync, playlist export.',
   'settings.picker.discogs': 'Your collection and wantlist as taste seeds.',
   'settings.artistImagesPartiallySaved':
@@ -1301,6 +1304,15 @@ export const en = {
   'settings.jellyfinUserIdHelp':
     'Your Jellyfin username (recommended) or UUID. The username is resolved automatically via the Jellyfin API.',
   'settings.embyDescription': 'Media server with listening history and playlist export',
+  'settings.musicAssistantFavoriteSeeds': 'Use favorites as taste seeds',
+  'settings.musicAssistantSimilarArtists': 'Suggest similar artists',
+  'settings.musicAssistantFavoriteApprove':
+    'Approve suggested artists when you favorite them or their music',
+  'settings.musicAssistantSkipLocal': 'Skip local files',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignores artists, albums and favorites that exist only as local files in Music Assistant.',
+  'settings.musicAssistantDescription':
+    'Sync your Music Assistant library so recommendations skip music you already have.',
   'settings.subsonicDescription':
     'Self-hosted music server (Navidrome, Airsonic) for library sync and discovery',
   'settings.musicRaterDescription':
@@ -1359,6 +1371,9 @@ export const en = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin Playlist',
   'settings.targetTypePlexPlaylist': 'Plex Playlist',
   'settings.targetTypeNavidromePlaylist': 'Navidrome Playlist',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant Playlist',
+  'settings.fieldMusicAssistantToken': 'API token',
+  'settings.fieldMusicAssistantProvider': 'Provider instance',
   'settings.targetTypeSpotifyPlaylist': 'Spotify Playlist',
   'settings.slskdModeHelp':
     'slskd can queue releases, but full automation requires a linked Lidarr target.',
@@ -2167,6 +2182,11 @@ export const en = {
   'approvalRequests.unlimited': 'Unlimited',
   'approvalRequests.threshold': 'Trusted score threshold (%)',
   'approvalRequests.thresholdDefault': 'Default: 80%',
+  'notifications.events.request_created': 'Request created',
+  'notifications.events.album_ready': 'Album imported',
+  'notifications.requestCreated': '{0} requested {1}.',
+  'notifications.requestsCreated': '{0} sent {1} new requests.',
+  'notifications.albumReady': '{0} - {1} has been imported.',
   'notifications.events.request_resolved': 'Request resolved',
   'notifications.requestApproved': 'Your request for {0} was approved.',
   'notifications.requestDeclined': 'Your request for {0} was declined.',

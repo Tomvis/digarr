@@ -46,6 +46,7 @@ const SECRET_FIELDS = [
   'embyApiKey',
   'discogsToken',
   'subsonicPassword',
+  'musicAssistantToken',
   'tidalClientSecret',
   'musicRaterApiKey',
 ] as const
@@ -281,6 +282,9 @@ async function buildSettingsResponse(
       response.musicRaterUrl = userConns.musicRaterUrl ?? ''
       response.musicRaterApiKey = userConns.musicRaterApiKey
       response._musicRaterScope = 'user'
+      response.musicAssistantUrl = userConns.musicAssistantUrl ?? ''
+      response.musicAssistantToken = userConns.musicAssistantToken
+      response._musicAssistantScope = 'user'
     }
   }
 
@@ -382,9 +386,17 @@ export function settingsRoutes(deps: AppDependencies) {
     'subsonicMusicFolderId',
     'musicRaterUrl',
     'musicRaterApiKey',
+    'musicAssistantUrl',
+    'musicAssistantToken',
   ])
 
-  const MEDIA_SERVER_URL_FIELDS = ['plexUrl', 'jellyfinUrl', 'embyUrl', 'subsonicUrl'] as const
+  const MEDIA_SERVER_URL_FIELDS = [
+    'plexUrl',
+    'jellyfinUrl',
+    'embyUrl',
+    'subsonicUrl',
+    'musicAssistantUrl',
+  ] as const
 
   const ALL_MUTABLE_FIELDS = new Set([...GLOBAL_MUTABLE_FIELDS, ...USER_CONNECTION_FIELDS])
 
@@ -916,6 +928,15 @@ export function settingsRoutes(deps: AppDependencies) {
         const { createMusicRaterClient } = await import('@/core/clients/music-rater')
         const skipTls = body.skipTlsVerify ?? (stored?.skipTlsVerify as boolean) ?? false
         const client = createMusicRaterClient(url, apiKey, skipTls)
+        return runProbe(c, () => client.testConnection(), messages['common.unknownError'])
+      }
+      case 'music-assistant': {
+        const url = body.url || userConns?.musicAssistantUrl || ''
+        const token = body.token || userConns?.musicAssistantToken || ''
+        if (!url || !token) return missingInput(`Missing ${!url ? 'URL' : 'API token'}`)
+        const { createMusicAssistantClient } = await import('@/core/clients/music-assistant')
+        const skipTls = body.skipTlsVerify ?? (stored?.skipTlsVerify as boolean) ?? false
+        const client = createMusicAssistantClient(url, token, { skipTlsVerify: skipTls })
         return runProbe(c, () => client.testConnection(), messages['common.unknownError'])
       }
       case 'spotify': {

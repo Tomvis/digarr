@@ -112,6 +112,15 @@ const INTEGRATIONS: Capability[] = [
     import_: null,
   },
   {
+    serviceKey: 'music-assistant',
+    serviceLabel: 'Music Assistant',
+    discovery: 'integration.topArtists',
+    subscriptions: null,
+    librarySync: 'integration.artistsAlbums',
+    playlistExport: 'integration.yes',
+    import_: null,
+  },
+  {
     serviceKey: 'ai',
     serviceLabel: '',
     discovery: 'integration.moodDiscover',

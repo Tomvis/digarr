@@ -44,6 +44,8 @@ export type Settings = {
   subsonicMusicFolderId?: string
   musicRaterUrl?: string
   musicRaterApiKey?: string
+  musicAssistantUrl?: string
+  musicAssistantToken?: string
   librarySyncIntervalHours?: number
   preferences?: Partial<Preferences>
   setupComplete?: boolean

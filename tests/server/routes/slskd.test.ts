@@ -79,6 +79,8 @@ function makeUser(overrides: Partial<UserPublic> = {}): UserPublic {
     subsonicMusicFolderId: null,
     musicRaterUrl: null,
     musicRaterApiKey: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
     createdAt: new Date(),
     ...overrides,
   }

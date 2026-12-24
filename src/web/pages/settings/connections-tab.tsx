@@ -22,6 +22,7 @@ import {
   LastfmIcon,
   LidarrIcon,
   ListenBrainzIcon,
+  MusicAssistantIcon,
   MusicRaterIcon,
   PlexIcon,
   SpotifyIcon,
@@ -41,6 +42,7 @@ import {
   getDashboardGenreCoverage,
   getOAuthStatus,
   getPlexSections,
+  getUserPreferences,
   importDeezerFavorites,
   importDeezerFollowed,
   importSpotifyLikedSongs,
@@ -48,6 +50,7 @@ import {
   initiateOAuth,
   testService,
   updateSettings,
+  updateUserPreferences,
 } from '../../lib/api'
 import { useI18n } from '../../lib/i18n'
 import { ArtistImagesCard } from './artist-images-card'
@@ -57,6 +60,29 @@ import { NotificationChannelsCard } from './notification-channels'
 import { MediaServerCard, ServiceFormFooter } from './service-form'
 import { isLocalAiProvider, savedSecretPlaceholder, unmaskSecret } from './shared'
 import type { ServiceTestState, Settings } from './types'
+
+const MUSIC_ASSISTANT_PREFS = [
+  {
+    key: 'musicAssistantFavoriteSeeds',
+    label: 'settings.musicAssistantFavoriteSeeds',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantSimilarArtists',
+    label: 'settings.musicAssistantSimilarArtists',
+    defaultOn: true,
+  },
+  {
+    key: 'musicAssistantFavoriteApprove',
+    label: 'settings.musicAssistantFavoriteApprove',
+    defaultOn: false,
+  },
+  {
+    key: 'musicAssistantSkipLocalFiles',
+    label: 'settings.musicAssistantSkipLocal',
+    defaultOn: false,
+  },
+] as const
 
 export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
   const { t } = useI18n()
@@ -158,6 +184,13 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   // Fork (MUSIC-25/26): music-rater critic scores
   const [musicRaterUrl, setMusicRaterUrl] = useState(settings.musicRaterUrl ?? '')
   const [musicRaterApiKey, setMusicRaterApiKey] = useState(unmaskSecret(settings.musicRaterApiKey))
+  const [maUrl, setMaUrl] = useState(settings.musicAssistantUrl ?? '')
+  const [maToken, setMaToken] = useState(unmaskSecret(settings.musicAssistantToken))
+  const { data: userPrefs } = useQuery({
+    queryKey: ['user-preferences'],
+    queryFn: getUserPreferences,
+  })
+  const [maPrefsDraft, setMaPrefsDraft] = useState<Record<string, boolean>>({})
   const [spotifyClientId, setSpotifyClientId] = useState('')
   const [spotifyClientSecret, setSpotifyClientSecret] = useState('')
   const [redirectUriCopied, setRedirectUriCopied] = useState(false)
@@ -248,6 +281,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
       settings.subsonicUrl && settings.subsonicUsername && settings.subsonicPassword,
     ),
     'music-rater': Boolean(settings.musicRaterUrl && settings.musicRaterApiKey),
+    'music-assistant': Boolean(settings.musicAssistantUrl && settings.musicAssistantToken),
   }
 
   function serviceStatus(key: string): ServiceStatus {
@@ -505,6 +539,16 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     }),
   )
 
+  const testMusicAssistant = createTester('music-assistant', 'Music Assistant', () =>
+    testService('music-assistant', { url: maUrl, token: maToken }),
+  )
+  const saveMusicAssistant = createSaver('music-assistant', 'Music Assistant', async () => {
+    await updateSettings({ musicAssistantUrl: maUrl, musicAssistantToken: maToken || undefined })
+    if (Object.keys(maPrefsDraft).length === 0) return
+    await updateUserPreferences(maPrefsDraft)
+    await queryClient.invalidateQueries({ queryKey: ['user-preferences'] })
+  })
+
   async function initiateSpotifyOAuth() {
     try {
       const res = await initiateOAuth('spotify', {
@@ -581,6 +625,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
   const isDiscogsConfigured = !!(discogsUsername || settings.discogsUsername)
   const isSubsonicConfigured = !!(subsonicUrl || settings.subsonicUrl)
   const isMusicRaterConfigured = !!(musicRaterUrl || settings.musicRaterUrl)
+  const isMaConfigured = !!(maUrl || settings.musicAssistantUrl)
 
   const savedCredentials: Record<string, unknown[]> = {
     audiomuse: [prefs.audiomuseUrl],
@@ -604,6 +649,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
       settings.subsonicMusicFolderId,
     ],
     'music-rater': [settings.musicRaterUrl, settings.musicRaterApiKey],
+    'music-assistant': [settings.musicAssistantUrl, settings.musicAssistantToken],
     discogs: [settings.discogsUsername, settings.discogsToken],
     spotify: [spotifyConnected],
     deezer: [deezerConnected],
@@ -629,6 +675,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     emby: [embyUrl, embyApiKey, embyUserId],
     subsonic: [subsonicUrl, subsonicUsername, subsonicPassword],
     'music-rater': [musicRaterUrl, musicRaterApiKey],
+    'music-assistant': [maUrl, maToken],
     discogs: [discogsUsername, discogsToken],
   }
   function isSaved(id: string) {
@@ -642,6 +689,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     emby: ['embyUrl', 'embyApiKey', 'embyUserId', 'embyLibraryId'],
     subsonic: ['subsonicUrl', 'subsonicUsername', 'subsonicPassword', 'subsonicMusicFolderId'],
     'music-rater': ['musicRaterUrl', 'musicRaterApiKey'],
+    'music-assistant': ['musicAssistantUrl', 'musicAssistantToken'],
     discogs: ['discogsUsername', 'discogsToken'],
   }
   async function removeConnection(id: string) {
@@ -698,6 +746,10 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
         'music-rater': () => {
           setMusicRaterUrl('')
           setMusicRaterApiKey('')
+        },
+        'music-assistant': () => {
+          setMaUrl('')
+          setMaToken('')
         },
         discogs: () => {
           setDiscogsUsername('')
@@ -802,6 +854,13 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
       description: 'settings.picker.subsonic',
       group: 'settings.picker.servers',
       icon: <SubsonicIcon />,
+    },
+    {
+      id: 'music-assistant',
+      name: 'Music Assistant',
+      description: 'settings.picker.musicAssistant',
+      group: 'settings.picker.servers',
+      icon: <MusicAssistantIcon />,
     },
     {
       id: 'discogs',
@@ -1863,6 +1922,66 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
         </div>
       </ServiceCard>
     ),
+    'music-assistant': (
+      <ServiceCard
+        defaultOpen={selected === 'music-assistant'}
+        onRemove={
+          isSaved('music-assistant') ? () => removeConnection('music-assistant') : undefined
+        }
+        removing={saving['music-assistant']}
+        name="Music Assistant"
+        description={t('settings.musicAssistantDescription')}
+        status={serviceStatus('music-assistant')}
+        onEdit={() => markEdited('music-assistant')}
+        icon={<MusicAssistantIcon />}
+      >
+        <Field label={t('settings.fieldServerUrl')} id="music-assistant-url">
+          <Input
+            id="music-assistant-url"
+            type="url"
+            placeholder="http://music-assistant:8095"
+            value={maUrl}
+            onChange={(e) => setMaUrl(e.target.value)}
+          />
+        </Field>
+        <Field label={t('settings.fieldMusicAssistantToken')} id="music-assistant-token">
+          <Input
+            id="music-assistant-token"
+            type="password"
+            autoComplete="new-password"
+            placeholder={secretPlaceholder(
+              settings.musicAssistantToken,
+              t('settings.fieldMusicAssistantToken'),
+            )}
+            value={maToken}
+            onChange={(e) => setMaToken(e.target.value)}
+          />
+        </Field>
+        {MUSIC_ASSISTANT_PREFS.map(({ key, label, defaultOn }) => (
+          <label key={key} className="flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={
+                maPrefsDraft[key] ??
+                (defaultOn ? userPrefs?.[key] !== false : userPrefs?.[key] === true)
+              }
+              onChange={(e) => setMaPrefsDraft((prev) => ({ ...prev, [key]: e.target.checked }))}
+              className="rounded border-border"
+            />
+            {t(label)}
+          </label>
+        ))}
+        <p className="text-xs text-muted">{t('settings.musicAssistantSkipLocalHelp')}</p>
+        <ServiceFormFooter
+          onTest={testMusicAssistant}
+          testing={tests['music-assistant'] === 'testing'}
+          onSave={saveMusicAssistant}
+          saving={saving['music-assistant']}
+          configured={isMaConfigured}
+          showTest={canTestUserConnections}
+        />
+      </ServiceCard>
+    ),
     discogs: (
       <ServiceCard
         defaultOpen={selected === 'discogs'}
@@ -1933,6 +2052,7 @@ export function ConnectionsTab({ settings, onSaved }: { settings: Settings; onSa
     'jellyfin',
     'emby',
     'subsonic',
+    'music-assistant',
     'discogs',
   ]
 

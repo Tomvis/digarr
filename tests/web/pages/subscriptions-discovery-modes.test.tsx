@@ -89,6 +89,8 @@ vi.mock('@/web/lib/api', () => ({
     subsonicMusicFolderId: null,
     musicRaterUrl: null,
     musicRaterApiKey: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
     discogsToken: null,
     preferences: {},
   }),

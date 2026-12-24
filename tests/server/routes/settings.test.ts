@@ -43,6 +43,8 @@ const { mockGetUserConnections, mockUpdateUserConnections } = vi.hoisted(() => (
     subsonicMusicFolderId: null as string | null,
     musicRaterUrl: null as string | null,
     musicRaterApiKey: null as string | null,
+    musicAssistantUrl: null as string | null,
+    musicAssistantToken: null as string | null,
   })),
   mockUpdateUserConnections: vi.fn(async () => {}),
 }))
@@ -248,6 +250,8 @@ const defaultUserConnections: UserConnections = {
   subsonicMusicFolderId: null,
   musicRaterUrl: null,
   musicRaterApiKey: null,
+  musicAssistantUrl: null,
+  musicAssistantToken: null,
 }
 
 function makeDeps(overrides: Partial<AppDependencies> = {}): AppDependencies {

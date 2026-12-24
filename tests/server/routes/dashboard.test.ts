@@ -225,6 +225,8 @@ describe('GET /api/v1/dashboard/activity', () => {
         subsonicMusicFolderId: null,
         musicRaterUrl: null,
         musicRaterApiKey: null,
+        musicAssistantUrl: null,
+        musicAssistantToken: null,
         createdAt: new Date(),
       })) as unknown as AppDependencies['getUserById'],
       dashboardQueries: {

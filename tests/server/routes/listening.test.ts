@@ -89,6 +89,8 @@ function emptyConnections() {
     subsonicMusicFolderId: null,
     musicRaterUrl: null,
     musicRaterApiKey: null,
+    musicAssistantUrl: null,
+    musicAssistantToken: null,
   }
 }
 

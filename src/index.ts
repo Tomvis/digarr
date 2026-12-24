@@ -8,6 +8,7 @@ import { createDeezerClient } from './core/clients/deezer'
 import { createEmbyClient } from './core/clients/emby'
 import { createJellyfinClient } from './core/clients/jellyfin'
 import { createLidarrClient } from './core/clients/lidarr'
+import { createMusicAssistantClient } from './core/clients/music-assistant'
 import { createMusicRaterClient } from './core/clients/music-rater'
 import { createMusicBrainzClient } from './core/clients/musicbrainz'
 import { setMusicBrainzCacheStore } from './core/clients/musicbrainz-cache'
@@ -33,6 +34,7 @@ import { SkyHookWarmer } from './core/library/skyhook-warmer'
 import { createEmbyLibrarySource } from './core/library/sources/emby'
 import { createJellyfinLibrarySource } from './core/library/sources/jellyfin'
 import { createLidarrLibrarySource } from './core/library/sources/lidarr'
+import { createMusicAssistantLibrarySource } from './core/library/sources/music-assistant'
 import { createPlexLibrarySource } from './core/library/sources/plex'
 import { createSubsonicLibrarySource } from './core/library/sources/subsonic'
 import { createLibrarySyncStore } from './core/library/store'
@@ -191,6 +193,7 @@ import {
   getExistingAlbumReleaseGroupMbids,
   getExistingRecommendationMbids,
   getGenreFeedbackHistory,
+  getPendingBatchRecommendationIds,
   getRecommendation,
   getRecommendedRecordingMbids,
   getRejectedArtistMbids,
@@ -361,6 +364,7 @@ async function getDiscoveryConnectionSnapshot(userId: number) {
 }
 
 const storeDb: StoreDb = {
+  getPendingBatchRecommendationIds: (batchId) => getPendingBatchRecommendationIds(db, batchId),
   getExistingAlbumReleaseGroupMbids: (userId, options) =>
     getExistingAlbumReleaseGroupMbids(db, userId, options),
   getBlockedAlbumKeys: (userId) => getBlockedAlbumKeys(db, userId),
@@ -643,6 +647,17 @@ async function buildPerUserLibrarySources(userId: number) {
       createSubsonicLibrarySource(
         createSubsonicClient(conns.subsonicUrl, conns.subsonicUsername, conns.subsonicPassword, {
           musicFolderId: conns.subsonicMusicFolderId,
+        }),
+        userId,
+      ),
+    )
+  }
+  if (conns.musicAssistantUrl && conns.musicAssistantToken) {
+    const preferences = (await getUserById(db, userId))?.preferences
+    sources.push(
+      createMusicAssistantLibrarySource(
+        createMusicAssistantClient(conns.musicAssistantUrl, conns.musicAssistantToken, {
+          skipLocalFiles: preferences?.musicAssistantSkipLocalFiles,
         }),
         userId,
       ),

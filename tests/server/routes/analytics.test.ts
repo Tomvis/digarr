@@ -83,6 +83,8 @@ function makeDeps(overrides: Partial<AppDependencies> = {}): AppDependencies {
       subsonicMusicFolderId: null,
       musicRaterUrl: null,
       musicRaterApiKey: null,
+      musicAssistantUrl: null,
+      musicAssistantToken: null,
       createdAt: new Date(),
     })),
     getUserByUsername: vi.fn(async () => null),

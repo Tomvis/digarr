@@ -128,6 +128,7 @@ export const nl = {
   'app.runScan': 'Scan starten',
   'app.scan': 'Scannen',
   'app.scanning': 'Bezig met scannen...',
+  'app.snow': 'Sneeuw',
   'app.theme': 'Thema',
   'app.themeSettings': 'Thema-instellingen',
   'app.mainNavigation': 'Hoofdnavigatie',
@@ -272,6 +273,7 @@ export const nl = {
   'recommendation.restore': 'Herstellen',
   'recommendation.retry': 'Opnieuw proberen',
   'recommendation.retryFailed': 'Mislukte items opnieuw proberen',
+  'recommendation.imported': 'Geïmporteerd',
   'recommendation.addedToLidarr': 'Toegevoegd aan Lidarr',
   'recommendation.addFailed': 'Toevoegen mislukt',
   'recommendation.rejected': 'Afgewezen',
@@ -1263,6 +1265,8 @@ export const nl = {
   'settings.picker.tidal': 'Favoriete artiesten als basis voor je smaak.',
   'settings.picker.jellyfin': 'Bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.media': 'Afspeelgeschiedenis, bibliotheeksynchronisatie en playlistexport.',
+  'settings.picker.musicAssistant':
+    'Favorieten, bibliotheeksynchronisatie en afspeellijsten exporteren.',
   'settings.picker.subsonic': 'Favorieten, bibliotheeksynchronisatie en playlistexport.',
   'settings.picker.discogs': 'Je verzameling en verlanglijst als basis voor je smaak.',
   'settings.artistImagesPartiallySaved':
@@ -1316,6 +1320,15 @@ export const nl = {
   'settings.jellyfinUserIdHelp':
     'Je Jellyfin-gebruikersnaam (aanbevolen) of UUID. De gebruikersnaam wordt automatisch opgelost via de Jellyfin-API.',
   'settings.embyDescription': 'Mediaserver met luistergeschiedenis en afspeellijstexport',
+  'settings.musicAssistantFavoriteSeeds': 'Favorieten gebruiken als smaakvertrekpunt',
+  'settings.musicAssistantSimilarArtists': 'Vergelijkbare artiesten voorstellen',
+  'settings.musicAssistantFavoriteApprove':
+    'Voorgestelde artiesten goedkeuren als je hen of hun muziek als favoriet markeert',
+  'settings.musicAssistantSkipLocal': 'Lokale bestanden overslaan',
+  'settings.musicAssistantSkipLocalHelp':
+    'Negeert artiesten, albums en favorieten die in Music Assistant alleen als lokale bestanden bestaan.',
+  'settings.musicAssistantDescription':
+    'Synchroniseer je Music Assistant-bibliotheek zodat aanbevelingen muziek overslaan die je al hebt.',
   'settings.subsonicDescription':
     'Zelf-gehoste muziekserver (Navidrome, Airsonic) voor bibliotheeksynchronisatie en ontdekking',
   'settings.musicRaterDescription':
@@ -1373,6 +1386,9 @@ export const nl = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin-afspeellijst',
   'settings.targetTypePlexPlaylist': 'Plex-afspeellijst',
   'settings.targetTypeNavidromePlaylist': 'Navidrome-afspeellijst',
+  'settings.targetTypeMusicAssistantPlaylist': 'Music Assistant-afspeellijst',
+  'settings.fieldMusicAssistantToken': 'API-token',
+  'settings.fieldMusicAssistantProvider': 'Provider-instantie',
   'settings.targetTypeSpotifyPlaylist': 'Spotify-afspeellijst',
   'settings.slskdModeHelp':
     'slskd kan releases in de wachtrij zetten, maar volledige automatisering vereist een gekoppeld Lidarr-doel.',
@@ -2130,6 +2146,11 @@ export const nl = {
   'approvalRequests.unlimited': 'Onbeperkt',
   'approvalRequests.threshold': 'Vertrouwensdrempel (%)',
   'approvalRequests.thresholdDefault': 'Standaard: 80%',
+  'notifications.events.request_created': 'Verzoek aangemaakt',
+  'notifications.events.album_ready': 'Album geïmporteerd',
+  'notifications.requestCreated': '{0} heeft {1} aangevraagd.',
+  'notifications.requestsCreated': '{0} heeft {1} nieuwe verzoeken gestuurd.',
+  'notifications.albumReady': '{0} - {1} is geïmporteerd.',
   'notifications.events.request_resolved': 'Aanvraag afgehandeld',
   'notifications.requestApproved': 'Je aanvraag voor {0} is goedgekeurd.',
   'notifications.requestDeclined': 'Je aanvraag voor {0} is afgewezen.',

@@ -129,6 +129,7 @@ export const de = {
   'app.runScan': 'Scan starten',
   'app.scan': 'Scannen',
   'app.scanning': 'Scanne...',
+  'app.snow': 'Schnee',
   'app.theme': 'Thema',
   'app.themeSettings': 'Theme-Einstellungen',
   'app.mainNavigation': 'Hauptnavigation',
@@ -273,6 +274,7 @@ export const de = {
   'recommendation.restore': 'Wiederherstellen',
   'recommendation.retry': 'Versuche es noch einmal',
   'recommendation.retryFailed': 'Fehlgeschlagene wiederholen',
+  'recommendation.imported': 'Importiert',
   'recommendation.addedToLidarr': 'Zu Lidarr hinzugefügt',
   'recommendation.addFailed': 'Hinzufügen fehlgeschlagen',
   'recommendation.rejected': 'Abgelehnt',
@@ -1275,6 +1277,7 @@ export const de = {
   'settings.picker.tidal': 'Lieblingskünstler als Grundlage für deinen Geschmack.',
   'settings.picker.jellyfin': 'Bibliothekssynchronisierung und Playlist-Export.',
   'settings.picker.media': 'Hörverlauf, Bibliothekssynchronisierung, Playlist-Export.',
+  'settings.picker.musicAssistant': 'Favoriten, Bibliotheksabgleich und Playlist-Export.',
   'settings.picker.subsonic': 'Favoriten, Bibliothekssynchronisierung, Playlist-Export.',
   'settings.picker.discogs': 'Deine Sammlung und Wunschliste als Geschmacksgrundlage.',
   'settings.artistImagesPartiallySaved':
@@ -1329,6 +1332,15 @@ export const de = {
   'settings.jellyfinUserIdHelp':
     'Dein Jellyfin-Benutzername (empfohlen) oder UUID. Der Benutzername wird automatisch über die Jellyfin-API aufgelöst.',
   'settings.embyDescription': 'Medienserver mit Hörverlauf und Playlist-Export',
+  'settings.musicAssistantFavoriteSeeds': 'Favoriten als Ausgangspunkt für Empfehlungen nutzen',
+  'settings.musicAssistantSimilarArtists': 'Ähnliche Künstler vorschlagen',
+  'settings.musicAssistantFavoriteApprove':
+    'Vorgeschlagene Künstler freigeben, wenn du sie oder ihre Musik favorisierst',
+  'settings.musicAssistantSkipLocal': 'Lokale Dateien überspringen',
+  'settings.musicAssistantSkipLocalHelp':
+    'Ignoriert Künstler, Alben und Favoriten, die in Music Assistant nur als lokale Dateien vorhanden sind.',
+  'settings.musicAssistantDescription':
+    'Gleiche deine Bibliothek aus Music Assistant ab, damit Empfehlungen Musik überspringen, die du schon hast.',
   'settings.subsonicDescription':
     'Selbst gehosteter Musikserver (Navidrome, Airsonic) für Bibliothekssynchronisierung und Entdeckung',
   'settings.musicRaterDescription':
@@ -1387,6 +1399,9 @@ export const de = {
   'settings.targetTypeJellyfinPlaylist': 'Jellyfin-Playlist',
   'settings.targetTypePlexPlaylist': 'Plex-Playlist',
   'settings.targetTypeNavidromePlaylist': 'Navidrome-Playlist',
+  'settings.targetTypeMusicAssistantPlaylist': 'Playlist in Music Assistant',
+  'settings.fieldMusicAssistantToken': 'API-Token',
+  'settings.fieldMusicAssistantProvider': 'Anbieter-Instanz',
   'settings.targetTypeSpotifyPlaylist': 'Spotify-Playlist',
   'settings.slskdModeHelp':
     'slskd kann Releases in die Warteschlange stellen, aber volle Automatisierung braucht ein verknüpftes Lidarr-Ziel.',
@@ -2151,6 +2166,11 @@ export const de = {
   'approvalRequests.unlimited': 'Unbegrenzt',
   'approvalRequests.threshold': 'Vertrauensschwelle (%)',
   'approvalRequests.thresholdDefault': 'Standard: 80 %',
+  'notifications.events.request_created': 'Anfrage erstellt',
+  'notifications.events.album_ready': 'Album importiert',
+  'notifications.requestCreated': '{0} hat {1} angefragt.',
+  'notifications.requestsCreated': '{0} hat {1} neue Anfragen gesendet.',
+  'notifications.albumReady': '{0} - {1} wurde importiert.',
   'notifications.events.request_resolved': 'Anfrage bearbeitet',
   'notifications.requestApproved': 'Deine Anfrage für {0} wurde freigegeben.',
   'notifications.requestDeclined': 'Deine Anfrage für {0} wurde abgelehnt.',

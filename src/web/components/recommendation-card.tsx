@@ -23,6 +23,7 @@ export type Recommendation = {
   kind: RecommendationKind
   score: number
   status: string
+  importedAt?: string | null
   aiReasoning: string | null
   sources: Record<string, number> | null
   lidarrError: string | null
@@ -168,8 +169,10 @@ function StatusBadge({
   onRetry,
   onRetryFailed,
   id,
+  importedAt,
 }: {
   status: string
+  importedAt?: string | null
   lidarrError: string | null
   targetActions?: Record<
     string,
@@ -223,11 +226,14 @@ function StatusBadge({
       </div>
     )
   }
+  if (status === 'approved' && importedAt) {
+    return <span className="text-xs text-approve font-medium">{t('recommendation.imported')}</span>
+  }
   if (status === 'added_to_lidarr') {
     return (
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs text-approve font-medium">
-          {t('recommendation.addedToLidarr')}
+          {t(importedAt ? 'recommendation.imported' : 'recommendation.addedToLidarr')}
         </span>
         {slskdStatusLabel && (
           <span className="text-xs text-accent-text font-medium">{t(slskdStatusLabel)}</span>
@@ -905,6 +911,7 @@ export function RecommendationCard({
           {isActed && !expanded && (
             <StatusBadge
               status={rec.status}
+              importedAt={rec.importedAt}
               lidarrError={rec.lidarrError}
               targetActions={rec.targetActions}
               onRetry={onRetry}
@@ -1096,6 +1103,7 @@ export function RecommendationCard({
             {isActed && (
               <StatusBadge
                 status={rec.status}
+                importedAt={rec.importedAt}
                 lidarrError={rec.lidarrError}
                 targetActions={rec.targetActions}
                 onRetry={onRetry}
