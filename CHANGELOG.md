@@ -17,6 +17,7 @@ Releases that have been promoted to the `:stable` Docker channel carry a `(stabl
 - The search page waits for a short pause in typing before it searches, and searches that time out or are abandoned no longer keep MusicBrainz busy. Artist search is limited to 60 requests per minute per user.
 - Responses from Plex, Jellyfin, Emby, Subsonic and Music Assistant servers are limited to 64 MiB each, so a misbehaving server cannot use up Digarr's memory.
 - Scans with Claude no longer lose the AI picks when the model needs more than 4,096 output tokens. The limit is now 16,000, and a reply that still reaches it is reported as cut off and not requested again (#1405).
+- When MusicBrainz is down or limiting requests, the missing-album list answers 503 with `Retry-After` and logs a warning, instead of a 500 with an error and stack trace.
 
 ## v2.7.0 - 2026-12-23
 

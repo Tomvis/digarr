@@ -12,6 +12,7 @@ import { getUserCredentialsById, linkOidcIdentity } from '@/db/queries/users'
 import { effectiveIsAdmin } from '@/server/middleware/admin-guard'
 import { VERSION } from '@/version'
 import { API_DOCS_CSP, API_DOCS_PAGE, loadApiDocsBundle } from './helpers/api-docs'
+import { isMusicBrainzOutage } from './helpers/musicbrainz-outage'
 import { openapiDoc } from './helpers/openapi-doc'
 import { problem, statusTitle } from './helpers/problem'
 import { maintenanceMiddleware } from './maintenance'
@@ -106,6 +107,12 @@ export function createApp(deps: AppDependencies) {
       )
     }
     const msg = errMsg(err)
+    if (isMusicBrainzOutage(err)) {
+      console.warn('[server] MusicBrainz unavailable:', msg)
+      c.set('logLevel', 'warn')
+      c.header('Retry-After', '60')
+      return problem(c, 'musicbrainz-unavailable', 'MusicBrainz unavailable', 503)
+    }
     console.error('[server] unhandled error:', msg, err instanceof Error ? err.stack : '')
     return problem(c, 'internal-error', 'Internal Server Error', 500)
   })

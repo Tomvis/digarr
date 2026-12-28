@@ -1351,6 +1351,7 @@ const routeCatalog: RouteSpec[] = [
     description: 'Legacy-token authentication is rejected.',
     params: { artistMbid: uuid },
     ok: { status: '200', description: 'Studio album coverage.', schema: albumCoverage },
+    errors: { '503': 'MusicBrainz unavailable; see Retry-After.' },
   },
   {
     method: 'post',

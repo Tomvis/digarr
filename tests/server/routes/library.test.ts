@@ -2,7 +2,7 @@
 
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMusicBrainzClient } from '@/core/clients/musicbrainz'
+import { createMusicBrainzClient, MusicBrainzHttpError } from '@/core/clients/musicbrainz'
 import { createReleaseGroupCache } from '@/core/clients/release-group-cache'
 import {
   type AlbumCoverageService,
@@ -782,6 +782,57 @@ describe('GET /api/v1/library/album-coverage/:artistMbid', () => {
       expect(await res.text()).not.toContain('upstream unavailable')
     } finally {
       log.mockRestore()
+    }
+  })
+
+  it.each([429, 502, 503])('answers 503 at warn level for MusicBrainz HTTP %i', async (status) => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const app = createApp(
+        makeDeps({
+          albumCoverage: {
+            getCoverageBatch: vi.fn(),
+            getCoverageForArtist: vi
+              .fn()
+              .mockRejectedValue(new MusicBrainzHttpError(status, '/release-group')),
+          },
+        }),
+      )
+
+      const res = await authedRequest(app, `/api/v1/library/album-coverage/${artistMbid}`)
+
+      expect(res.status).toBe(503)
+      expect(res.headers.get('retry-after')).toBe('60')
+      expect(await res.json()).toMatchObject({ type: '/problems/musicbrainz-unavailable' })
+      expect(error).not.toHaveBeenCalled()
+      expect(warn.mock.calls.some(([line]) => String(line).includes('/album-coverage/'))).toBe(true)
+    } finally {
+      error.mockRestore()
+      warn.mockRestore()
+    }
+  })
+
+  it('keeps answering 500 when MusicBrainz rejects the request itself', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const app = createApp(
+        makeDeps({
+          albumCoverage: {
+            getCoverageBatch: vi.fn(),
+            getCoverageForArtist: vi
+              .fn()
+              .mockRejectedValue(new MusicBrainzHttpError(400, '/release-group')),
+          },
+        }),
+      )
+
+      const res = await authedRequest(app, `/api/v1/library/album-coverage/${artistMbid}`)
+
+      expect(res.status).toBe(500)
+      expect(error).toHaveBeenCalled()
+    } finally {
+      error.mockRestore()
     }
   })
 

@@ -253,7 +253,7 @@
         "src/server/middleware/auth.ts": "60f935c12d4c2c2d1ee76cef7b57fe46cbdbb8f47610bf481bb70d626ec4ab12",
         "src/server/middleware/csrf.ts": "402682d30c11ca379fe0b9713bd5121215af67ebe96d10511637eb66d4688232",
         "src/server/middleware/idempotency.ts": "198d828dddad26a017753b331f5cfc2e17483146a498be8da81527292de5db5a",
-        "src/server/middleware/logger.ts": "370c52c638ba0e5ca89baa7fa8058eccc6024349b835a36bb2b64499334ab9e0",
+        "src/server/middleware/logger.ts": "f48be4d3ba101f20aac40a9417ea80d2e89574f16c4df7263a900777444408b3",
         "src/server/middleware/problem-json.ts": "b1b07dc5522735858efe4a8157d064d29c1440b0a4cca881139a4d0bab919085",
         "src/server/middleware/proxy-auth.ts": "567d9b23a5d2a4caa6ffc5fa2542dd3b4b0127c40a7b33ce3213629292715a82",
         "src/server/middleware/rate-limit.ts": "29d8570e78fb502d52315a647014534cad937508030ddc3b36ebe83f8583235a",
@@ -273,14 +273,14 @@
         "src/server/schemas/setup.ts": "60311d40cae6dc876dcc0a5c3478988308ef149ee4e73293bdfe13c290641570",
         "src/server/schemas/users.ts": "d82cd50bd89da86076d5b1ccf2f23b77a576a265eafd2515b7d727e9a7f3d068"
       },
-      "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989",
+      "digest": "5a6295c6fea7190efccf97113c33614637b904c694d3408c7eaab8fb18a2ae21",
       "review": {
-        "outcome": "docs-updated",
-        "docs": ["docs/AUTHENTICATION.md", "CHANGELOG.md"],
-        "note": "Spotify sign-in also requests playlist-read-private and playlist-read-collaborative; the setup guide says existing connections need one reconnect.",
+        "outcome": "no-impact",
+        "docs": [],
+        "note": "The request logger accepts a log level set by the error handler; authentication and session behavior are unchanged.",
         "breaking": "none",
         "migration": "",
-        "digest": "eb54657972c94222696a15f2f5419359c027c62a35cca661d946e8b6f3dce989"
+        "digest": "5a6295c6fea7190efccf97113c33614637b904c694d3408c7eaab8fb18a2ae21"
       }
     },
     "api": {
@@ -288,15 +288,16 @@
         "src/server/deps.ts": "3752f852fd2fe6d1b50297f06459434a9e13a59a7763d7984324bff9282d5e98",
         "src/server/helpers/api-docs.ts": "c946d0b0ac18e6b6b211491be3ede9c8121c960414d3e2464167d343e8d71290",
         "src/server/helpers/client-ip.ts": "051bd043791f24906eb5b2923c7211be37a3c05e003f86e1ef1e58599e71b12b",
+        "src/server/helpers/musicbrainz-outage.ts": "64b26283c40046167b9419594614e6b99239a467b2602537f6b5e65451f37ac9",
         "src/server/helpers/openapi-doc.ts": "f52a037eb8844731eeff5e69436dba89af7f0f052e51e770cf143bde37bcb3c1",
-        "src/server/helpers/openapi-routes.ts": "4d282e25142b1d7a24068548ce2eae6c9e4a4419d0a70d0c0754d50b206feeea",
+        "src/server/helpers/openapi-routes.ts": "8036ce374dbb41630384e16ce3532520fc6cfa6f3a30ce456003a03086e68cc6",
         "src/server/helpers/pagination-cursor.ts": "83f85dcbd7c6baf5a061ad93c58ac73167f16875034400a3ae2f28915ff62303",
         "src/server/helpers/pagination.ts": "a9be92e3d8e4ff8d3b276c0a4b495e343235c5f2ee63667411b558104bc25be7",
         "src/server/helpers/parse-int-clamp.ts": "99e1a4aa67d533a8c52afc68ab77712e0283efe3f505265eeb4a2dab8ef9884e",
         "src/server/helpers/preferences.ts": "2e693995349198c8a7d223105d63c78c281c08a163526957881e93bbd2b74510",
         "src/server/helpers/problem.ts": "850d10b3ead7cfcb6a9dd8b0169bc0c7a6f754b52eb7a953d74d28e43d04e61c",
         "src/server/helpers/require-user.ts": "d70b0dabfe1b55c745a00cbb977a7d90662c6d5e56e22ec8d84823d377ed8583",
-        "src/server/index.ts": "6246d28322939eb162d7d361dc643b33623ea53f3e1ff470b43941d60ae56d7d",
+        "src/server/index.ts": "648c8c73d8fccdf8f806c5211036666b33771a0c63e9a47b9b00371415053027",
         "src/server/locale.ts": "2e52932685cf6fc9d626849248ae7eb3364d10566f7c969e20e0edd8a51a755c",
         "src/server/maintenance.ts": "3dcac7c46cd99416ad477206550eb4a04f9f12e9bd7958412f38d4376148fb20",
         "src/server/routes/album-blocks.ts": "7d94918c9afa52da9a861f622332d7f1212931931126d8b8f021ba56023f9839",
@@ -347,16 +348,16 @@
         "src/server/schemas/webhooks.ts": "7d3bfc4c1fe77109b57b72b4dd66f6de6b2e0ee6b28826753bd5ecf9488e7c69",
         "src/server/sse.ts": "ea2fd18393dcf5d517b8e7e53f392bf79e03c25445a36d8b6ac3efde7b14cde1",
         "src/server/static.ts": "ab110ffa2d513ffe36fa6fb7bd0f34b213c05fcd5723fc02c5dbc50b5b08a5df",
-        "src/server/types.ts": "83a039a9b33b0ab57bf718066a2837816eac788a3418a1b2924dd127659627c6"
+        "src/server/types.ts": "9756ac2ab125d396afe357b22891f62e411d7e3567001e6c189c20972c360f0e"
       },
-      "digest": "f5602f70b5e861b2abdbe6c3ca35daf9d86c2c0d23470ef50179505eb7ef1efb",
+      "digest": "0a019bd1a2cf35568fdb66cdf6135ed5a45322d749f1131940be3ba2cacade7f",
       "review": {
         "outcome": "docs-updated",
         "docs": ["docs/API.md", "CHANGELOG.md"],
-        "note": "Added GET and POST /api/v1/subscriptions/import/spotify-playlists; API.md covers canImport, a null trackCount and the sequential import response.",
+        "note": "MusicBrainz outages (429 or 5xx after retries) now answer 503 with Retry-After on the album coverage lookup and missing-album approval, instead of 500.",
         "breaking": "none",
         "migration": "",
-        "digest": "f5602f70b5e861b2abdbe6c3ca35daf9d86c2c0d23470ef50179505eb7ef1efb"
+        "digest": "0a019bd1a2cf35568fdb66cdf6135ed5a45322d749f1131940be3ba2cacade7f"
       }
     },
     "interface": {
