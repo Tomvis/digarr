@@ -3,30 +3,7 @@ import type { Configuration } from 'openid-client'
 import * as oidcClient from 'openid-client'
 import { envConfig } from '@/config/env'
 import { BlockedTargetError, guardedFetch } from '@/core/net/guarded-fetch'
-import { errMsg, getLookupHostname, isLocalServiceIp } from '@/core/validation'
-
-/**
- * Hostnames an operator has explicitly allowed to resolve to a private IP,
- * from `OIDC_ALLOW_PRIVATE_ISSUER_HOSTS`. Parsed once at module load.
- *
- * The default is empty, so the SSRF guard below is unchanged for everyone who
- * does not set the variable. This exists for a self-hosted IdP behind
- * split-horizon DNS, where the issuer resolves to RFC1918 from inside the
- * network and the generic "private IP" heuristic produces a false positive.
- * Matching is on the exact hostname, case-insensitive, with no wildcards: an
- * attacker who controls a DNS record still cannot reach an internal address
- * unless that precise host was named by the operator.
- */
-const allowedPrivateIssuerHosts: ReadonlySet<string> = new Set(
-  (envConfig.oidcAllowPrivateIssuerHosts ?? '')
-    .split(',')
-    .map((h) => h.trim().toLowerCase())
-    .filter((h) => h.length > 0),
-)
-
-function isAllowedPrivateIssuerHost(hostname: string): boolean {
-  return allowedPrivateIssuerHosts.has(hostname.trim().toLowerCase())
-}
+import { errMsg, isLocalServiceIp } from '@/core/validation'
 
 // openid-client wraps errors thrown by customFetch in its own generic ClientError,
 // so testConnection walks the cause chain to recover this diagnostic.
@@ -59,15 +36,10 @@ function findIssuerPolicyError(err: unknown): OidcIssuerPolicyError | null {
 }
 
 const ipPinningFetch: oidcClient.CustomFetch = async (url, options) => {
-  // DIGARR_OIDC_ALLOW_LOCAL (upstream) opens every local range. Otherwise an allowlisted
-  // issuer may sit on RFC 1918 only; loopback, link-local and CGNAT stay blocked.
-  const policy = envConfig.oidcAllowLocal
-    ? 'local'
-    : isAllowedPrivateIssuerHost(getLookupHostname(new URL(url)))
-      ? 'lan'
-      : 'public'
   try {
-    return await guardedFetch(url, options as unknown as RequestInit, { policy })
+    return await guardedFetch(url, options as unknown as RequestInit, {
+      policy: envConfig.oidcAllowLocal ? 'local' : 'public',
+    })
   } catch (err) {
     if (
       err instanceof BlockedTargetError &&
