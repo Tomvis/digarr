@@ -301,6 +301,8 @@ Consider [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker) 
 
 For Open WebUI, choose **OpenAI-Compatible** and use a base URL ending in `/api`, such as `http://<open-webui-host>:<port>/api`. Digarr sends requests to Open WebUI's documented `/api/chat/completions` route. Other compatible servers can use their server root or a base ending in `/v1`. If a local model needs longer to load or generate, set `DIGARR_AI_TIMEOUT_SECONDS` to a suitable value, such as `180`, and restart Digarr; the override applies to both connection tests and recommendation requests.
 
+For recommendation requests to Gemini, Ollama and OpenAI-compatible providers, the timeout (60 seconds by default, 120 for Ollama) applies to each attempt. A timed-out or failed attempt is retried up to three times, so a provider that never answers fails after about four times the timeout.
+
 ## Media server addresses
 
 Any user can save their own Plex, Jellyfin, Emby, Subsonic or Music Assistant URL, so Digarr checks where those requests go. Public addresses and private LAN ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) work by default. Loopback (`localhost`, `127.0.0.1`, `::1`), tailnet/CGNAT (100.64.0.0/10) and IPv6 ULA addresses are refused when you save or test the connection, and requests to them fail. Hostnames are resolved before each request and the connection is pinned to the checked address, including redirects.

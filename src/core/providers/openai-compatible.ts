@@ -5,7 +5,7 @@ import {
   parseRecommendationResponse,
   unwrapRecommendationArrayPayload,
 } from './prompt'
-import { fetchWithRetry } from './retry'
+import { fetchWithRetry, overallTimeoutMsFor } from './retry'
 import { timeoutSecondsWithDefaultToMs } from './timeout'
 import type { AiUsage, RecommendationProvider } from './types'
 
@@ -52,8 +52,11 @@ export class OpenAICompatibleProvider implements RecommendationProvider {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (this.apiKey) headers.Authorization = `Bearer ${this.apiKey}`
 
+    // this.timeoutMs limits one attempt. This controller limits the whole call,
+    // retries and body read included.
+    const overallTimeoutMs = overallTimeoutMsFor(this.timeoutMs)
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs)
+    const timer = setTimeout(() => controller.abort(), overallTimeoutMs)
     try {
       const res = await fetchWithRetry(
         this.chatCompletionsUrl,
@@ -70,7 +73,7 @@ export class OpenAICompatibleProvider implements RecommendationProvider {
           }),
           signal: controller.signal,
         },
-        { providerLabel: 'openai-compatible' },
+        { providerLabel: 'openai-compatible', attemptTimeoutMs: this.timeoutMs },
       )
 
       const data = (await res.json()) as {
@@ -90,7 +93,7 @@ export class OpenAICompatibleProvider implements RecommendationProvider {
       return parseRecommendationResponse(unwrapRecommendationArrayPayload(text))
     } catch (err: unknown) {
       if (controller.signal.aborted) {
-        throw new Error(timeoutMessage('recommendation request', this.timeoutMs))
+        throw new Error(timeoutMessage('recommendation request', overallTimeoutMs))
       }
       throw err
     } finally {

@@ -724,13 +724,13 @@
         "src/core/plugins/subsonic.ts": "bcfe9ead0bda81542a653fede71e48c6442f36253dbbd62a2927e73cc0621d1a",
         "src/core/plugins/types.ts": "4a8b5e75abee2b0538174a754a7eb31799bde76f46f7960f9cc1938be55655f3",
         "src/core/providers/anthropic.ts": "51d18d8d450b5e362af8befed1951ed7f16e21cde2cef85c442f34eeef8a0795",
-        "src/core/providers/gemini.ts": "a72a215dc47829ff5c8ebe89cd11075cc7aa90085163718a4bd15abb257cdf80",
-        "src/core/providers/ollama.ts": "4a15373a3fd24a64a536af6b07d4327ea2b41853c099ea3aee93eaf38a74b474",
-        "src/core/providers/openai-compatible.ts": "b3ba55273c7c5c7439018ea746df8ba9590ab036c31a6f36cb9d6484f011d170",
+        "src/core/providers/gemini.ts": "7aad7bf68689ba833070c64287e3592980cfe411fdbb504ebdf5f990e44da429",
+        "src/core/providers/ollama.ts": "2b5764901fcc3ac8a66d7abd39371808c7865ee39658c816452dd19413d558cd",
+        "src/core/providers/openai-compatible.ts": "ce7e974787c010a57a06e9bcf8f6fec8959577894877955f517e94ba2cc5f0ca",
         "src/core/providers/openai.ts": "e7bb201fff1357aa23b36efb8d4a5a02c49653db64a240ef2b4303c907d8ab7c",
         "src/core/providers/prompt.ts": "fb6b865e22ce6f4c62684bd69a15996e4eaeeca86e18d28e91889d3939041524",
         "src/core/providers/registry.ts": "e8fe8065a20d9f3dca9181e18b3766b675d589435dac5beb85d583a550f75ec4",
-        "src/core/providers/retry.ts": "479bb4ea06df767bc8a2f49a0f7753ff8eeb6fa11c0d1f9f472bb364496a9623",
+        "src/core/providers/retry.ts": "a01d5d75322f1e8ce7988649503cde4eac037f9fc2dedcac4d98966a934454b9",
         "src/core/providers/timeout.ts": "f80df304b79e899e2b670c18a08930edd4a1147daef76d9752aac7288a359441",
         "src/core/providers/types.ts": "69f1fdaff1779753354c24d463b9b95dd4d662722a8d289f9c9a5c5bb4c56ecc",
         "src/core/recommendations/rejection-reasons.ts": "8df75fc35d05562ef720a8bdcf5823b0713ab0ddc55c13253e442d9551364235",
@@ -802,14 +802,14 @@
         "src/index.ts": "5b92ec7a5f313699b41c567433cb35e48981f92c6f503f4ff0c27c99637bfd59",
         "src/version.ts": "98cd5ddd0a4fe5557a0640df9cefbc1a4898cc6d70053edfa5eacf1822c1bc5e"
       },
-      "digest": "5c30ea164e7d8a15e5904c47b2dcfa4d3ce240494cb4e5b0bcce912f4f545fee",
+      "digest": "713f4d6c6099dac881c0dcff38e88fccdccccae91390cfec046e4f4971bb1a98",
       "review": {
         "outcome": "docs-updated",
-        "docs": ["README.md", "CHANGELOG.md"],
-        "note": "The Spotify client lists the playlists of the connected account, up to 1000.",
+        "docs": ["CHANGELOG.md", "docs/OPERATIONS.md"],
+        "note": "The AI timeout now limits each attempt for Gemini, Ollama and OpenAI-compatible requests, so a timed-out attempt is retried; the total wait can reach about four times the timeout.",
         "breaking": "none",
         "migration": "",
-        "digest": "5c30ea164e7d8a15e5904c47b2dcfa4d3ce240494cb4e5b0bcce912f4f545fee"
+        "digest": "713f4d6c6099dac881c0dcff38e88fccdccccae91390cfec046e4f4971bb1a98"
       }
     },
     "deployment": {
