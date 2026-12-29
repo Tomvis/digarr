@@ -63,7 +63,7 @@ export function createSubsonicClient(
     skipTlsVerify?: boolean
     salt?: string
     /**
-     * Restrict artist listings and stars to one music folder (a Navidrome
+     * Restrict listings, stars and search to one music folder (a Navidrome
      * library). Unset = every folder the account can see -- which, for a
      * shared or admin account, mixes in other people's libraries.
      */
@@ -214,6 +214,7 @@ export function createSubsonicClient(
           albumCount: '0',
           songCount: String(count),
           songOffset: '0',
+          ...folder,
         }),
       ),
       'Subsonic track search failed',

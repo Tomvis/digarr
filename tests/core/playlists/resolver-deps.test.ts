@@ -90,6 +90,7 @@ describe('production playlist resolver dependencies', () => {
         subsonicUrl: `http://subsonic-${userId}.example.test`,
         subsonicUsername: `subsonic-user-${userId}`,
         subsonicPassword: `subsonic-password-${userId}`,
+        subsonicMusicFolderId: `subsonic-folder-${userId}`,
         plexUrl: `http://plex-${userId}.example.test`,
         plexToken: `plex-token-${userId}`,
         plexSectionId: `plex-section-${userId}`,
@@ -113,7 +114,7 @@ describe('production playlist resolver dependencies', () => {
           `http://subsonic-${userId}.example.test`,
           `subsonic-user-${userId}`,
           `subsonic-password-${userId}`,
-          { skipTlsVerify },
+          { skipTlsVerify, musicFolderId: `subsonic-folder-${userId}` },
         )
         expect(mocks.plex).toHaveBeenLastCalledWith(
           `http://plex-${userId}.example.test`,

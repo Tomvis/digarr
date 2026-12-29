@@ -53,7 +53,7 @@ export async function buildPlaylistResolverDeps(
       conns.subsonicUrl,
       conns.subsonicUsername,
       conns.subsonicPassword,
-      { skipTlsVerify },
+      { skipTlsVerify, musicFolderId: conns.subsonicMusicFolderId },
     )
     deps.navidromeSearch = (artist) => client.searchTracks(artist)
   }

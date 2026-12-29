@@ -337,6 +337,15 @@ describe('subsonic client.searchTracks()', () => {
     expect(request.searchParams.has('p')).toBe(false)
   })
 
+  it('searches only the chosen music folder', async () => {
+    mockGet.mockResolvedValueOnce({ 'subsonic-response': { status: 'ok', searchResult3: {} } })
+    const client = createSubsonicClient('http://nav:4533', 'tom', 'secret', { musicFolderId: '1' })
+
+    await client.searchTracks('Bach')
+
+    expect(mockGet.mock.calls[0]?.[0]).toMatch(/^\/rest\/search3\?.*musicFolderId=1/)
+  })
+
   it('maps real artist credits and paths with seconds while omitting incomplete tracks', async () => {
     mockGet.mockResolvedValueOnce({
       'subsonic-response': {
