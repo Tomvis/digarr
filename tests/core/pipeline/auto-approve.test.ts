@@ -99,6 +99,20 @@ describe('autoApprove()', () => {
     )
   })
 
+  it('skips a recommendation rejected while an earlier one was being added', async () => {
+    let rejected = false
+    const deps = makeDeps({ isPending: async (id) => id !== 2 || !rejected })
+    const [target] = await deps.getEnabledTargets()
+    if (!target) throw new Error('expected a target')
+    target.addArtist = vi.fn(async () => {
+      rejected = true
+      return { success: true, targetType: 'lidarr', targetId: 1, externalId: 99 }
+    })
+    await autoApprove(1, { threshold: 0.5, monitorOption: 'all' }, deps)
+    expect(target.addArtist).toHaveBeenCalledOnce()
+    expect(deps.updateRecommendationStatus).toHaveBeenCalledOnce()
+  })
+
   it('skips non-pending recommendations', async () => {
     const deps = makeDeps({
       getRecommendationsByBatch: vi.fn().mockResolvedValue([
@@ -740,6 +754,23 @@ describe('autoApprove()', () => {
           lidarrError: null,
         }),
       )
+    })
+
+    it('skips a track rec rejected since the list was read', async () => {
+      const addTrack = vi.fn()
+      const deps = makeDeps({
+        getRecommendationsByBatch: vi.fn().mockResolvedValue([trackRec]),
+        isPending: async () => false,
+        getEnabledTargets: vi
+          .fn()
+          .mockResolvedValue([
+            { id: 'songpick-1', type: 'songpick', capabilities: ['addTrack'], addTrack },
+          ]),
+      })
+
+      expect(await autoApprove(1, trackConfig, deps)).toEqual({ approved: 0, failed: 0 })
+      expect(addTrack).not.toHaveBeenCalled()
+      expect(deps.updateRecommendationStatus).not.toHaveBeenCalled()
     })
 
     it('fails a track rec when no songpick target is enabled', async () => {
